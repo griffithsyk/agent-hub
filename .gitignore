@@ -1,0 +1,40 @@
+# Build
+build/
+.gradle/
+out/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Data (runtime)
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+dapr-run.log
+
+# Env
+.env
+*.env.local
+
+# Claude
+.claude/
+
+# Package locks (optional — keep if you prefer reproducibility)
+# frontend/package-lock.json

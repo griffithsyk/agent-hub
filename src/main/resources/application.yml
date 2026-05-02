@@ -1,0 +1,61 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: agent-hub
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+# Dapr configuration
+dapr:
+  pubsub:
+    name: pubsub
+    topic:
+      extract: trade.document.extract_and_verify
+      result: trade.document.verification.result
+      dispatch: agent.task.dispatch
+      agent-result: agent.task.result
+  http:
+    port: ${DAPR_HTTP_PORT:3501}
+
+# Agent Dapr dispatch configuration
+agent:
+  dapr:
+    enabled: ${AGENT_DAPR_ENABLED:true}
+    dispatch-timeout-seconds: ${AGENT_DISPATCH_TIMEOUT:60}
+  remote:
+    storage-path: ${AGENT_REMOTE_STORAGE:data/remote-agents.json}
+    http-timeout-seconds: ${AGENT_REMOTE_TIMEOUT:30}
+  capability:
+    storage-path: ${AGENT_CAPABILITY_STORAGE:data/capability-definitions.json}
+  planning:
+    enabled: ${AGENT_PLANNING_ENABLED:true}
+  heartbeat:
+    probe-interval-ms: ${AGENT_HEARTBEAT_PROBE_INTERVAL:30000}
+    probe-timeout-ms: ${AGENT_HEARTBEAT_PROBE_TIMEOUT:5000}
+    offline-threshold: ${AGENT_HEARTBEAT_OFFLINE_THRESHOLD:3}
+
+# VLM / LLM configuration (OpenAI-compatible endpoint)
+vlm:
+  extractor:
+    mock: ${VLM_MOCK:true}
+    max-retries: 3
+    timeout-seconds: 60
+    api-url: ${VLM_API_URL:http://localhost:8000/v1/chat/completions}
+    api-key: ${VLM_API_KEY:sk-placeholder}
+    model: ${VLM_MODEL:qwen-vl-plus}
+    temperature: 0.1
+
+logging:
+  level:
+    com.platform.ocr: DEBUG
+    io.dapr: INFO

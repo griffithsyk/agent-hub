@@ -1,0 +1,46 @@
+### ============================================================
+### 测试脚本 — 通过 Dapr HTTP API 发送单证核验任务
+### 使用方式:
+###   1. 启动 Dapr sidecar:
+###      dapr run --app-id mvp-ocr-agent \
+###        --app-port 8080 \
+###        --resources-path ./dapr/components \
+###        -- java -jar target/mvp-ocr-agent-0.1.0-SNAPSHOT.jar
+###
+###   2. 执行以下请求 (VS Code REST Client / IntelliJ HTTP Client)
+### ============================================================
+
+### 1. 发送标准核验任务 (Mock 模式 — 无需真实图片)
+POST http://localhost:3501/v1.0/publish/pubsub/trade.document.extract_and_verify
+Content-Type: application/json
+
+{
+  "envelope_id": "env-test-001",
+  "dapr_topic": "trade.document.extract_and_verify",
+  "session_id": "session-mock-001",
+  "performative": "REQUEST",
+  "ontology": "trade.document.verification",
+  "payload": {
+    "invoice_image_url": "https://example.com/mock-invoice.png",
+    "bl_image_url": "https://example.com/mock-bl.png"
+  }
+}
+
+### 2. 直接调用 Controller 端点 (绕过 Dapr，用于本地调试)
+POST http://localhost:8080/dapr/subscribe
+Content-Type: application/json
+
+{
+  "envelope_id": "env-direct-001",
+  "dapr_topic": "trade.document.extract_and_verify",
+  "session_id": "session-direct-001",
+  "performative": "REQUEST",
+  "ontology": "trade.document.verification",
+  "payload": {
+    "invoice_image_url": "https://example.com/mock-invoice.png",
+    "bl_image_url": "https://example.com/mock-bl.png"
+  }
+}
+
+### 3. 健康检查 (确认服务启动)
+GET http://localhost:8080/actuator/health

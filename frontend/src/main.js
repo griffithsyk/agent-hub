@@ -12,6 +12,12 @@ import AgentPlansView from './views/AgentPlansView.vue'
 import AgentPlanView from './views/AgentPlanView.vue'
 import AgentCapabilitiesView from './views/AgentCapabilitiesView.vue'
 import CapabilityCatalogView from './views/CapabilityCatalogView.vue'
+import ModelConfigView from './views/ModelConfigView.vue'
+import PromptConfigView from './views/PromptConfigView.vue'
+import AccountView from './views/AccountView.vue'
+import BillingRecordsView from './views/BillingRecordsView.vue'
+import MerchantPricingView from './views/MerchantPricingView.vue'
+import SettlementAdminView from './views/SettlementAdminView.vue'
 import './assets/style.css'
 
 const routes = [
@@ -20,7 +26,13 @@ const routes = [
   { path: '/agent', component: AgentPlansView },
   { path: '/agent/plan', component: AgentPlanView },
   { path: '/agent/capabilities', component: AgentCapabilitiesView },
-  { path: '/capability-catalog', component: CapabilityCatalogView }
+  { path: '/capability-catalog', component: CapabilityCatalogView },
+  { path: '/model-configs', component: ModelConfigView },
+  { path: '/prompt-configs', component: PromptConfigView },
+  { path: '/billing/account', component: AccountView },
+  { path: '/billing/records', component: BillingRecordsView },
+  { path: '/billing/pricing', component: MerchantPricingView },
+  { path: '/billing/settlement', component: SettlementAdminView }
 ]
 
 const router = createRouter({

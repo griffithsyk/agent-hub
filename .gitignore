@@ -33,6 +33,17 @@ dapr-run.log
 .env
 *.env.local
 
+# Runtime pid / tunnel
+*.pid
+*.url
+tunnel.bat
+tunnel.sh
+agent-hub.bat
+agent-hub.sh
+
+# Test results
+frontend/test-results/
+
 # Claude
 .claude/
 

@@ -296,7 +296,86 @@ App.vue
 - **Dapr SDK 不兼容 Java 8**：Dapr 调用改用 RestTemplate 直接 HTTP
 - **LLM**：通过 OpenAI 兼容 API 调用 qwen-vl-plus，配置在 `application.yml`
 
-## Build & Run
+## 启动脚本
+
+项目提供 Linux 和 Windows 两套脚本，用于管理后端服务和 Cloudflared 远程隧道。
+
+### 服务管理
+
+```bash
+# Linux / macOS / Git Bash
+./agent-hub.sh start     # 启动服务（自动检测 Java，无 JAR 则构建）
+./agent-hub.sh stop      # 停止服务（通过端口精确 kill）
+./agent-hub.sh restart   # 重启服务
+./agent-hub.sh status    # 查看运行状态 + HTTP 健康检查
+./agent-hub.sh build     # 仅构建 JAR
+```
+```cmd
+REM Windows
+agent-hub.bat start      REM 启动服务
+agent-hub.bat stop       REM 停止服务
+agent-hub.bat restart    REM 重启服务
+agent-hub.bat status     REM 查看运行状态
+agent-hub.bat build      REM 仅构建 JAR
+```
+
+可配置环境变量：
+
+| 变量 | 默认值 | 说明 |
+|------|--------|------|
+| `APP_PORT` | `8080` | 服务端口 |
+| `JVM_OPTS` | `-Xms256m -Xmx512m` | JVM 参数 |
+| `APP_NAME` | `agent-hub` | 应用名称 |
+
+```bash
+# 示例：自定义端口和内存
+APP_PORT=9090 JVM_OPTS="-Xms512m -Xmx1024m" ./agent-hub.sh start
+```
+
+### 远程隧道管理
+
+基于 Cloudflared Tunnel 实现无需公网 IP 的远程访问。
+
+```bash
+# Linux / macOS / Git Bash
+./tunnel.sh start     # 启动隧道，自动获取并保存公网 URL
+./tunnel.sh stop      # 停止隧道
+./tunnel.sh restart   # 重启隧道（URL 会变化）
+./tunnel.sh status    # 查看隧道状态和访问地址
+./tunnel.sh url       # 仅输出当前访问地址
+```
+```cmd
+REM Windows
+tunnel.bat start      REM 启动隧道
+tunnel.bat stop       REM 停止隧道
+tunnel.bat restart    REM 重启隧道
+tunnel.bat status     REM 查看隧道状态
+tunnel.bat url        REM 仅输出访问地址
+```
+
+```bash
+# 示例输出
+$ ./tunnel.sh status
+[OK]    Tunnel is running
+[INFO]  Remote URL: https://xxx.trycloudflare.com
+```
+
+隧道 URL 自动保存到 `cloudflared.url` 文件，status/url 命令直接读取。Tunnel 重启后 URL 会变化，脚本自动更新。
+
+### 一键启动
+
+```bash
+# 启动后端 + 隧道
+./agent-hub.sh start && ./tunnel.sh start
+
+# 全部停止
+./tunnel.sh stop && ./agent-hub.sh stop
+
+# 全部重启
+./agent-hub.sh restart && ./tunnel.sh restart
+```
+
+## 开发构建
 
 ```bash
 # Backend (from agent-hub/)
@@ -307,9 +386,6 @@ App.vue
 # Frontend (from agent-hub/frontend/)
 cd frontend && npm run dev   # Vite dev server on :5173 (proxies /api → :8080)
 cd frontend && npm run build # Build → src/main/resources/static/
-
-# Run built JAR
-java -jar build/libs/agent-hub-0.1.0-SNAPSHOT.jar
 
 # Run with Dapr sidecar
 dapr run --app-id agent-hub --app-port 8080 --dapr-http-port 3501 \

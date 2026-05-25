@@ -14,26 +14,29 @@
     <el-row :gutter="16" style="margin-bottom: 24px;">
       <el-col :xs="12" :sm="6">
         <el-card shadow="hover" class="stat-card-item" style="margin-bottom: 12px;">
-          <el-statistic title="总任务数" :value="stats.total" />
+          <el-statistic title="总计划数" :value="stats.totalPlans" />
         </el-card>
       </el-col>
       <el-col :xs="12" :sm="6">
         <el-card shadow="hover" class="stat-card-item" style="margin-bottom: 12px;">
-          <el-statistic title="成功数" :value="stats.passed">
+          <el-statistic title="已完成" :value="stats.completedPlans">
             <template #suffix><span style="color: #67c23a;">✓</span></template>
           </el-statistic>
         </el-card>
       </el-col>
       <el-col :xs="12" :sm="6">
         <el-card shadow="hover" class="stat-card-item" style="margin-bottom: 12px;">
-          <el-statistic title="失败数" :value="stats.failed">
-            <template #suffix><span style="color: #f56c6c;">✗</span></template>
-          </el-statistic>
+          <el-statistic title="总任务数" :value="stats.totalTasks" />
         </el-card>
       </el-col>
       <el-col :xs="12" :sm="6">
         <el-card shadow="hover" class="stat-card-item" style="margin-bottom: 12px;">
-          <el-statistic title="平均耗时 (ms)" :value="stats.avgTimeMs" />
+          <el-statistic title="任务成功 / 失败" :value="stats.successTasks">
+            <template #suffix>
+              <span style="color: #909399; font-size: 16px;"> / </span>
+              <span style="color: #f56c6c;">{{ stats.failedTasks }}</span>
+            </template>
+          </el-statistic>
         </el-card>
       </el-col>
     </el-row>
@@ -161,7 +164,7 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 const { getStats } = useApi()
 const { events, connect, disconnect } = useEventSource()
 
-const stats = ref({ total: 0, passed: 0, failed: 0, avgTimeMs: 0 })
+const stats = ref({ totalPlans: 0, completedPlans: 0, failedPlans: 0, totalTasks: 0, successTasks: 0, failedTasks: 0 })
 const trendRecords = ref([])
 const streamContainer = ref(null)
 const loading = ref(true)
@@ -233,8 +236,14 @@ async function fetchHeartbeat() {
 async function fetchStats() {
   try {
     const data = await getStats()
-    stats.value = { total: data.total ?? 0, passed: data.passed ?? 0, failed: data.failed ?? 0, avgTimeMs: data.avg_time_ms ?? data.avgTimeMs ?? 0 }
-    if (Array.isArray(data.recent)) { trendRecords.value = data.recent }
+    stats.value = {
+      totalPlans: data.total_plans ?? 0,
+      completedPlans: data.completed_plans ?? 0,
+      failedPlans: data.failed_plans ?? 0,
+      totalTasks: data.total_tasks ?? 0,
+      successTasks: data.success_tasks ?? 0,
+      failedTasks: data.failed_tasks ?? 0,
+    }
   } catch { /* keep previous */ }
   finally { loading.value = false }
 }

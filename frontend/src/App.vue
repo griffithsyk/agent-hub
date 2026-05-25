@@ -46,6 +46,24 @@
           <el-icon><Menu /></el-icon>
           <span>能力目录</span>
         </el-menu-item>
+        <el-menu-item index="/model-configs">
+          <el-icon><Setting /></el-icon>
+          <span>模型配置</span>
+        </el-menu-item>
+        <el-menu-item index="/prompt-configs">
+          <el-icon><ChatDotRound /></el-icon>
+          <span>提示词配置</span>
+        </el-menu-item>
+        <el-sub-menu index="/billing">
+          <template #title>
+            <el-icon><Wallet /></el-icon>
+            <span>计费管理</span>
+          </template>
+          <el-menu-item index="/billing/account">账户管理</el-menu-item>
+          <el-menu-item index="/billing/records">账单明细</el-menu-item>
+          <el-menu-item index="/billing/pricing">定价管理</el-menu-item>
+          <el-menu-item index="/billing/settlement">结算管理</el-menu-item>
+        </el-sub-menu>
         <el-menu-item index="/dapr">
           <el-icon><Connection /></el-icon>
           <span>Dapr 状态</span>
@@ -96,6 +114,24 @@
           <el-icon><Menu /></el-icon>
           <span>能力目录</span>
         </el-menu-item>
+        <el-menu-item index="/model-configs">
+          <el-icon><Setting /></el-icon>
+          <span>模型配置</span>
+        </el-menu-item>
+        <el-menu-item index="/prompt-configs">
+          <el-icon><ChatDotRound /></el-icon>
+          <span>提示词配置</span>
+        </el-menu-item>
+        <el-sub-menu index="/billing-mobile">
+          <template #title>
+            <el-icon><Wallet /></el-icon>
+            <span>计费管理</span>
+          </template>
+          <el-menu-item index="/billing/account">账户管理</el-menu-item>
+          <el-menu-item index="/billing/records">账单明细</el-menu-item>
+          <el-menu-item index="/billing/pricing">定价管理</el-menu-item>
+          <el-menu-item index="/billing/settlement">结算管理</el-menu-item>
+        </el-sub-menu>
         <el-menu-item index="/dapr">
           <el-icon><Connection /></el-icon>
           <span>Dapr 状态</span>
@@ -234,5 +270,12 @@ onUnmounted(() => {
   .main-content {
     padding: 64px 12px 24px;
   }
+}
+</style>
+
+<style>
+.sidebar-menu .el-sub-menu .el-sub-menu__title {
+  margin: 4px 8px;
+  border-radius: 8px;
 }
 </style>

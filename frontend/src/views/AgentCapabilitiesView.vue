@@ -141,7 +141,7 @@
           <!-- 标题行 -->
           <div class="card-head">
             <span class="agent-name">{{ agent.name || agent.agent_id }}</span>
-            <el-tag :type="agent.priority >= 8 ? 'success' : agent.priority >= 4 ? 'warning' : 'danger'" size="small" round>P{{ agent.priority || 5 }}</el-tag>
+            <el-tag :type="agent.priority >= 8 ? 'success' : agent.priority >= 4 ? 'warning' : 'danger'" size="small" round class="priority-tag" @click="startEditPriority(agent)">P{{ agent.priority || 5 }}</el-tag>
           </div>
 
           <!-- 商户行 -->
@@ -178,7 +178,12 @@
           </div>
 
           <!-- 操作 -->
-          <el-button v-if="agent.agent_type === 'REMOTE'" type="danger" plain size="small" class="card-action" @click="unregisterAgent(agent.agent_id)">注销</el-button>
+          <div v-if="editingPriorityId === agent.agent_id" class="priority-editor">
+            <el-input-number v-model="editingPriorityVal" :min="1" :max="10" size="small" style="width: 100px;" />
+            <el-button type="primary" size="small" :loading="savingPriority" @click="savePriority(agent)">保存</el-button>
+            <el-button size="small" @click="editingPriorityId = null">取消</el-button>
+          </div>
+          <el-button v-if="agent.agent_type === 'REMOTE' && editingPriorityId !== agent.agent_id" type="danger" plain size="small" class="card-action" @click="unregisterAgent(agent.agent_id)">注销</el-button>
         </el-card>
       </el-col>
     </el-row>
@@ -205,6 +210,9 @@ const formError = ref(null)
 const regForm = ref({ name: '', capability: '', description: '', priority: 5, callbackUrl: '', outputKey: '', requiredCapabilities: [], contextKeys: [], merchantName: '' })
 const newReqCap = ref('')
 const newCtxKey = ref('')
+const editingPriorityId = ref(null)
+const editingPriorityVal = ref(5)
+const savingPriority = ref(false)
 let refreshTimer = null
 
 const pendingCount = computed(() => pendingAgents.value.length)
@@ -274,6 +282,33 @@ async function reviewAgent(agentId, action) {
     fetchAgents()
     fetchPending()
   } catch (err) { ElMessage.error(err.message) }
+}
+
+function startEditPriority(agent) {
+  editingPriorityId.value = agent.agent_id
+  editingPriorityVal.value = agent.priority || 5
+}
+
+async function savePriority(agent) {
+  savingPriority.value = true
+  try {
+    const response = await fetch(`/api/agent/register/${agent.agent_id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ priority: editingPriorityVal.value }),
+    })
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}))
+      throw new Error(data.error || `API ${response.status}`)
+    }
+    agent.priority = editingPriorityVal.value
+    editingPriorityId.value = null
+    ElMessage.success(`优先级已更新为 P${editingPriorityVal.value}`)
+  } catch (err) {
+    ElMessage.error(err.message || '更新优先级失败')
+  } finally {
+    savingPriority.value = false
+  }
 }
 
 async function fetchAgents() {
@@ -406,6 +441,11 @@ onUnmounted(() => { if (refreshTimer) { clearInterval(refreshTimer); refreshTime
 
 /* 操作按钮 */
 .card-action { margin-top: 10px; width: 100%; }
+
+/* 优先级 */
+.priority-tag { cursor: pointer; transition: transform 0.15s; }
+.priority-tag:hover { transform: scale(1.15); }
+.priority-editor { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 
 @media (max-width: 768px) {
   .page-header { flex-direction: column; gap: 12px; }

@@ -14,6 +14,10 @@ spring:
       charset: UTF-8
       enabled: true
       force: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
 
 # Dapr configuration
 dapr:
@@ -26,6 +30,7 @@ dapr:
       agent-result: agent.task.result
   http:
     port: ${DAPR_HTTP_PORT:3501}
+    host: ${DAPR_SIDECAR_HOST:localhost}
 
 # Agent Dapr dispatch configuration
 agent:
@@ -37,8 +42,19 @@ agent:
     http-timeout-seconds: ${AGENT_REMOTE_TIMEOUT:30}
   capability:
     storage-path: ${AGENT_CAPABILITY_STORAGE:data/capability-definitions.json}
+  plan:
+    storage-path: ${AGENT_PLAN_STORAGE:data/plans.json}
+
+# Model configuration storage
+model-config:
+  storage-path: ${MODEL_CONFIG_STORAGE:data/model-configs.json}
   planning:
     enabled: ${AGENT_PLANNING_ENABLED:true}
+
+# Prompt configuration storage
+prompt-config:
+  storage-path: ${PROMPT_CONFIG_STORAGE:data/prompt-configs.json}
+
   heartbeat:
     probe-interval-ms: ${AGENT_HEARTBEAT_PROBE_INTERVAL:30000}
     probe-timeout-ms: ${AGENT_HEARTBEAT_PROBE_TIMEOUT:5000}
@@ -55,7 +71,25 @@ vlm:
     model: ${VLM_MODEL:qwen-vl-plus}
     temperature: 0.1
 
+# Billing configuration
+billing:
+  account:
+    storage-path: ${BILLING_ACCOUNT_STORAGE:data/accounts.json}
+  pricing:
+    storage-path: ${BILLING_PRICING_STORAGE:data/agent-pricing.json}
+  transaction:
+    storage-path: ${BILLING_TX_STORAGE:data/billing-transactions.json}
+  settlement:
+    storage-path: ${BILLING_SETTLEMENT_STORAGE:data/settlements.json}
+  config:
+    storage-path: ${BILLING_CONFIG_STORAGE:data/platform-billing-config.json}
+
+# File upload configuration
+file:
+  upload:
+    storage-path: ${FILE_UPLOAD_STORAGE:data/uploads}
+
 logging:
   level:
-    com.platform.ocr: DEBUG
+    com.platform.agenthub: DEBUG
     io.dapr: INFO
